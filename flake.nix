@@ -23,11 +23,10 @@
           glib
           glibc
           stdenv.cc.cc.lib
-          python313Packages.pip-tools
           gcc
         ];# Expose dynamic libraries to Python packages installed via pip
         shellHook = ''
-          export LD_LIBRARY_PATH="lib:${pkgs.glib.out}/lib:${pkgs.glibc}/lib:${pkgs.libxcb}/lib:${pkgs.libGL}/lib:${pkgs.libz}/lib:${pkgs.stdenv.cc.cc.lib}/lib:${pkgs.zeromq}/lib:$LD_LIBRARY_PATH"
+          export LD_LIBRARY_PATH="lib:${pkgs.libxcb}/lib:${pkgs.libGL}/lib:${pkgs.libz}/lib:${pkgs.stdenv.cc.cc.lib}/lib:${pkgs.zeromq}/lib:$LD_LIBRARY_PATH"
           echo "Development shell activated with patched library paths."
         '';
       };
