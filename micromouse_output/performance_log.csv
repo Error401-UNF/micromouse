@@ -1,0 +1,11 @@
+timestamp,run1_time_s,run1_goal_first_seen_s,run2_time_s,run2_reached_goal,run2_replans_to_goal,run3_time_s,run3_reached_goal,run3_replans_to_goal,exploration_runs_used,total_explore_time_s,astar_time_s,astar_success,astar_planned_moves,astar_driven_moves,astar_replans,wall_clock_total_s
+20261202_220753,66.25,66.25,0.0,False,0,0.0,False,0,3,66.25,,False,,,,23.7
+20261202_221407,178.3,178.3,0.0,False,0,0.0,False,0,3,178.3,,False,,,,61.2
+20261202_221641,1088.65,,0.0,False,0,0.0,False,0,3,1088.65,,False,,,,365.1
+20261202_222429,97.5,97.5,0.0,False,0,0.0,False,0,3,97.5,,False,,,,34.1
+20261202_222639,895.5,740.0,314.65,True,0,,,,2,1210.15,155.8,True,15,15,0,457.6
+20261202_224157,32.1,,,,,,,,1,32.1,,,,,,11.4
+20261202_224211,590.05,499.2,180.3,True,0,,,,2,770.35,70.05,True,15,15,0,282.2
+20261202_225847,590.05,499.2,180.3,True,0,,,,2,770.35,65.35,True,15,15,0,358.1
+20261203_113613,62.5,62.5,0.0,False,0,0.0,False,0,3,62.5,,False,,,,22.3
+20261203_113910,533.6,332.85,280.55,True,1,,,,2,814.15,95.7,True,23,23,0,321.8
