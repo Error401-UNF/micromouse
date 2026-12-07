@@ -168,12 +168,16 @@ The final run done by the robot
 
 
 ### Data Collected:
+
+Below are the results from multiple tests.
+
 | Session Timestamp | Run 1 Time (Goal Seen) | Run 2 / Run 3 | Final A* Run | Notes |
 | :--- | :--- | :--- | :--- | :--- |
 | `20261203_113910` | `533.6 s` (`370.9 s`) | Run 2: `280.6 s` (1 replan); Run 3 skipped (`2` runs) | **`95.7 s`** (`23` moves, `0` replans) | `814.2 s` total explore; 19 moves planned after Run 1, 23 moves in Run 2 & final A* |
 | `20261203_124400` | `894.9 s` (`739.4 s`) | Run 2: `314.7 s` (0 replans); Run 3: `314.7 s` (0 replans) | **`155.75 s`** (`15` moves, `0` replans) | `1524.3 s` total explore (`3` runs) |
 | `20261203_124758` | `894.9 s` (`739.4 s`) | Run 2: `314.7 s` (0 replans); stopped at `2` runs | `155.75 s` (`15` moves, `0` replans) | `1209.6 s` total explore with convergence stop |
 | `20261203_133731` | `590.2 s` (`374.0 s`) | None (`1` run) | Not completed (`False`) | Run 1 mapped 15-move A* route before stopping near `(0, 0)` |
+|`20261206_232947` | `904.15 s` (`719.35 s`) | Run 2: `302.9 s` (1 replan); Run 3 skipped (2 runs) | `99.0 s` (`15` moves, `0` replans) |	`1207.05 s` total explore; A* successfully planned and drove all 15 moves; 1087.0 s wall-clock total |
 
 ### Method 2:
 
