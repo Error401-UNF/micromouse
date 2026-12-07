@@ -176,7 +176,11 @@ Executes up to 3 exploration runs followed by a timed final speed run, automatic
 
 -----
 
-## Future Work
+## Conclusion
+
+In the end we did successfully implement two methods two solve a maze using a differential drive robot. The robot was able to complete the maze in most of its runs, and overall worked as intended. Still, to make the robot run more consistently and with less error, there are opportunities for future improvements. 
+
+### Future Work:
 
 * **Combine Straight-Segment Merging with Iterative Learning:** Port Method 2's collinear segment merging into Method 1's `0.50 m/s` speed run to eliminate per-cell braking overhead.
 * **Pure Odometry with Wall-Based Localization:** Replace Method 1's simulator ground-truth pose calls with Method 2's wheel-encoder odometry augmented by lateral wall-distance corrections during A\* runs.
