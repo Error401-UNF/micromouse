@@ -139,6 +139,12 @@ Executes up to 3 exploration runs followed by a timed final speed run, automatic
 
 -----
 
+## Summary Flow chart
+
+![image](summary_flow_chart.png)
+
+-----
+
 ## Performance Results & Comparison
 
 ### Method 1 (`micromouse_output/performance_log.csv` & Plots)
@@ -165,13 +171,8 @@ Executes up to 3 exploration runs followed by a timed final speed run, automatic
 * **Repeatability:** Stepped simulation mode (`sim.setStepping(True)`) produces deterministic execution times and trajectories across repeated runs.
 * **Auto-Stop Efficiency:** Skipping Run 3 once all shortest-path edges were verified in `driven_edges` reduced total exploration time in the `124758` run by **20.6%** (`1524.3 s` to `1209.6 s`).
 
------
-## Summary Flow chart
-
-![image](summary_flow_chart.png)
 
 -----
-
 
 
 ## Limitations
