@@ -1,0 +1,39 @@
+flowchart LR
+    subgraph C1["1. Simulation & Control"]
+        MAIN["__main__ & restart_simulation()<br/>Multi-Run Orchestrator & Sim Reset"]
+        SIM["CoppeliaSim Client (sim)<br/>Sensors, Wheels, Stepping & Cleanup"]
+    end
+
+    subgraph C2["2. Pose & Estimation"]
+        POSE["Pose & Odometry<br/>update_odometry(), world_to_map()<br/>cell/goal helpers"]
+    end
+
+    subgraph C3["3. Perception & Map"]
+        MAP["Mapping & Persistent Grid<br/>record_walls(), mark_ray(), vote()<br/>confirm_wall(), build_grid()"]
+    end
+
+    subgraph C4["4. Planning & Motion"]
+        NAV["Planning & Controllers<br/>plan_astar(), follow_astar_path()<br/>follow_right_wall(), rotate_*()"]
+    end
+
+    subgraph C5["5. Outputs & Logging"]
+        OUT["Plots & CSV Logging<br/>plot_grid(), plot_map()<br/>append_results_csv()"]
+    end
+
+    MAIN <-->|"run lifecycle, resets & sim control"| SIM
+    MAIN -->|"drive runs & replanning"| NAV
+    MAIN -->|"export maps & metrics"| OUT
+
+    SIM <-->|"sensor reads, joint cmds & sim time"| NAV
+    SIM -->|"world pose, sensor angles & wheel speeds"| POSE
+    SIM -->|"sensor reads & poses"| MAP
+
+    POSE -->|"aligned pose, heading & cell/goal state"| NAV
+    POSE -->|"map-frame coords & cell indices"| MAP
+
+    NAV <-->|"scan, record hits & confirm blocked edges"| MAP
+    NAV -->|"step/turn pose updates"| POSE
+
+    MAP -->|"rebuilt 8x8 wall grid"| NAV
+    MAP -->|"grid, votes, hits & visited cells"| OUT
+    POSE -->|"path history & goal metrics"| OUT

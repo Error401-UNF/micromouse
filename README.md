@@ -166,6 +166,13 @@ Executes up to 3 exploration runs followed by a timed final speed run, automatic
 * **Auto-Stop Efficiency:** Skipping Run 3 once all shortest-path edges were verified in `driven_edges` reduced total exploration time in the `124758` run by **20.6%** (`1524.3 s` to `1209.6 s`).
 
 -----
+## Summary Flow chart
+
+![image](.\summary_flow_chart.png)
+
+-----
+
+
 
 ## Limitations
 
