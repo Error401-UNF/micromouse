@@ -25,9 +25,9 @@ start_cell = (0, 0)
 GOAL_CELL = (start_cell[0]+3, start_cell[1]+4)
 
 # A* run settings
-TURN_SPEED = 0.1
+TURN_SPEED = 0.075
 
-ASTAR_SPEED = 0.2     # m/s while following the A* route //originally 0.06
+ASTAR_SPEED = 0.15     # m/s while following the A* route //originally 0.06
 PRECHECK_DIST = 0.30   # front reading (m) at a cell center that means "wall on the next edge"
 STOP_DIST = 0.12       # emergency front stop while driving (m)
 
