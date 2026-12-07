@@ -49,7 +49,7 @@ The project idea came from well known micromouse competitions, as we all had hea
 
 -----
 
-## Technical Specifications & Robot Hardware
+## Approach
 
 * **Simulation Environment:** CoppeliaSim controlled via Python using the ZMQ Remote API (`coppeliasim_zmqremoteapi_client`) in stepped simulation mode (`sim.setStepping(True)`) to ensure deterministic physical synchronization.
 * **Scene Objects:** `/Pure_Robot/Dummy` (chassis reference), `/Pure_Robot/Left_wheel`, `/Pure_Robot/Right_wheel`, and three ray-type proximity sensors (`/Pure_Robot/Front_Sensor`, `/Pure_Robot/Left_Sensor`, `/Pure_Robot/Right_Sensor`).
