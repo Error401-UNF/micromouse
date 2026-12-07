@@ -150,17 +150,24 @@ Executes up to 3 exploration runs followed by a timed final speed run, automatic
 ### Method 1 (`micromouse_output/performance_log.csv` & Plots)
 
 ![image](assets/newss5.png)
+
 Screenshot of the maze used for this test. (Same as seen in method 2)
 
-<img src="assets/m1r1.png" alt="image" width="50%">
+
+![image](assets/m1r1.png)
+
 First run done by robot
 
 ![image](assets/m1r2.png)
+
 Second run done by robot, collecting more data and finalizing path 
 
 ![image](assets/m1rf.png)
+
 The final run done by the robot
 
+
+### Data Collected:
 | Session Timestamp | Run 1 Time (Goal Seen) | Run 2 / Run 3 | Final A* Run | Notes |
 | :--- | :--- | :--- | :--- | :--- |
 | `20261203_113910` | `533.6 s` (`370.9 s`) | Run 2: `280.6 s` (1 replan); Run 3 skipped (`2` runs) | **`95.7 s`** (`23` moves, `0` replans) | `814.2 s` total explore; 19 moves planned after Run 1, 23 moves in Run 2 & final A* |
