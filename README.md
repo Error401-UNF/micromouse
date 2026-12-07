@@ -11,7 +11,7 @@
 This project implements an autonomous simulated Micromouse in **CoppeliaSim** designed to explore, map, and solve an unknown maze using proximity sensors, kinematic/simulator pose tracking, and the **A\* search algorithm**. Starting with zero prior knowledge of the maze layout, the robot maps out walls, calculates shortest paths, and navigates from the starting cell to the target goal across two distinct implementation architectures:
 
 * **Method 1 ([`Micromouse_Astar_Integrated.py`](./Micromouse_Astar_Integrated.py)):** Multi-run hybrid wall-following and iterative A\* learning with simulator-anchored pose alignment, automated simulation resets, and a high-speed final run.
-* **Method 2 (`project_testing.py`):** Single-session complete perimeter wall-following followed by continuous straight-segment A\* navigation using pure wheel-encoder odometry.
+* **Method 2 ([`project_testing.py`](.\project_testing.py)):** Single-session complete perimeter wall-following followed by continuous straight-segment A\* navigation using pure wheel-encoder odometry.
 
 -----
 
@@ -39,7 +39,7 @@ This project implements an autonomous simulated Micromouse in **CoppeliaSim** de
 * **Method 1 Frame & Pose ([`Micromouse_Astar_Integrated.py`](./Micromouse_Astar_Integrated.py)):**
   * Anchors the 2D maze frame to the robot's initial simulator pose (`sim.getObjectPosition` and front sensor quaternion orientation), with $+X$ pointing right and $+Y$ pointing forward toward the top of the maze.
   * Updates $(x, y, \theta)$ directly from simulator world coordinates transformed into the start-aligned frame, while integrating wheel joint velocities to measure cumulative distance traveled (`dist_traveled`).
-* **Method 2 Frame & Pose (`project_testing.py`):**
+* **Method 2 Frame & Pose ([`project_testing.py`](.\project_testing.py)):**
   * Uses a dead-reckoning odometry frame where $+X$ is the robot's initial forward direction and $+Y$ is to its left.
   * Estimates $(x, y, \theta)$ purely via midpoint numerical integration of wheel joint velocities ($\omega = \frac{R(\omega_R - \omega_L)}{2b}$, $v = \frac{R(\omega_L + \omega_R)}{2}$) and transforms sensor hits using static CAD mount offsets (`sensor_mounts`) relative to `/Pure_Robot/Dummy`.
 
@@ -83,7 +83,7 @@ Executes up to 3 exploration runs followed by a timed final speed run, automatic
 3. **Final Timed Speed Run:**
    * Resets to `(0, 0)` and executes the verified shortest A\* path at `SPEED_RUN_SPEED = 0.50 m/s`, logging metrics to `micromouse_output/performance_log.csv` and saving diagnostic PNGs.
 
-### Method 2: Single-Session Loop Exploration & Merged-Segment A\* (`project_testing.py`)
+### Method 2: Single-Session Loop Exploration & Merged-Segment A\* ([`project_testing.py`](.\project_testing.py))
 
 1. **Phase 1 (Complete Perimeter Loop Exploration):**
    * Runs right-hand wall-following at `0.18 m/s` (`target_dist = 0.10 m`, `front_thresh = 0.12 m`, `right_open_thresh = 0.20 m`) until the robot travels more than `2.0 m` and returns to `(0, 0)` within `35°` of its initial heading.
@@ -111,18 +111,29 @@ Executes up to 3 exploration runs followed by a timed final speed run, automatic
 
 ## Performance Results & Comparison
 
-| Metric / Feature               | Method 1 ([`Micromouse_Astar_Integrated.py`](./Micromouse_Astar_Integrated.py)) | Method 2 (`project_testing.py`)                        |
+### Method 1 (`micromouse_output/performance_log.csv` & Plots)
+
+| Session Timestamp | Run 1 Time (Goal Seen) | Run 2 / Run 3 | Final A* Run | Notes |
+| :--- | :--- | :--- | :--- | :--- |
+| `20261203_113910` | `533.6 s` (`370.9 s`) | Run 2: `280.6 s` (1 replan); Run 3 skipped (`2` runs) | **`95.7 s`** (`23` moves, `0` replans) | `814.2 s` total explore; 19 moves planned after Run 1, 23 moves in Run 2 & final A* |
+| `20261203_124400` | `894.9 s` (`739.4 s`) | Run 2: `314.7 s` (0 replans); Run 3: `314.7 s` (0 replans) | **`155.75 s`** (`15` moves, `0` replans) | `1524.3 s` total explore (`3` runs) |
+| `20261203_124758` | `894.9 s` (`739.4 s`) | Run 2: `314.7 s` (0 replans); stopped at `2` runs | `155.75 s` (`15` moves, `0` replans) | `1209.6 s` total explore with convergence stop |
+| `20261203_133731` | `590.2 s` (`374.0 s`) | None (`1` run) | Not completed (`False`) | Run 1 mapped 15-move A* route before stopping near `(0, 0)` |
+
+### Method 1 vs. Method 2 Overview
+
+| Metric / Feature               | Method 1 ([`Micromouse_Astar_Integrated.py`](./Micromouse_Astar_Integrated.py)) | Method 2 ([`project_testing.py`](.\project_testing.py))                        |
 | :----------------------------- | :---------------------------------------------------------------------------- | :----------------------------------------------------- |
 | **Pose Estimation**            | Simulator world pose + wheel distance                                         | Pure wheel-velocity midpoint odometry                  |
 | **Goal Cell**                  | `(0, 7)`                                                                      | `(3, 4)`                                               |
-| **Run 1 Exploration Time**     | `894.9 s` (reaches goal at `739.4 s`)                                         | Full perimeter loop back to `(0, 0)`                   |
-| **Learning Runs (Runs 2 & 3)** | `314.7 s` per run (`0` re-plans required)                                     | None (single-pass A\* after wall-following)            |
-| **Total Exploration Time**     | `1524.3 s` (`1209.6 s` with Auto-Stop)                                        | Single continuous session                              |
-| **Final Timed A\* Run**        | **`155.75 s`** at `0.50 m/s` (`15` moves)                                     | `0.20 m/s` with merged straight segments               |
-| **Speedup vs Wall Following**  | **~4.7× faster** (`155.75 s` vs `739.4 s`)                                    | Faster straightaways via multi-cell segment merging    |
+| **Run 1 Exploration Time**     | `533.6 s`–`894.9 s` (goal first seen at `370.9 s`–`739.4 s`)                  | Full perimeter loop back to `(0, 0)`                   |
+| **Learning Runs (Runs 2 & 3)** | `280.6 s`–`314.7 s` per run (`0`–`1` replans)                                 | None (single-pass A\* after wall-following)            |
+| **Total Exploration Time**     | `814.2 s` (`2` runs), `1209.6 s` (`2` runs), `1524.3 s` (`3` runs)            | Single continuous session                              |
+| **Final Timed A\* Run**        | **`95.7 s`** (`23` moves) / **`155.75 s`** (`15` moves), `0` replans        | `0.20 m/s` with merged straight segments               |
+| **Speedup vs Wall Following**  | **~3.9×–5.6×** faster than Run 1 times                                        | Faster straightaways via multi-cell segment merging    |
 
 * **Repeatability:** Stepped simulation mode (`sim.setStepping(True)`) produces deterministic execution times and trajectories across repeated runs.
-* **Auto-Stop Efficiency:** Skipping Run 3 once all shortest-path edges were verified in `driven_edges` reduced total exploration time in Method 1 by **20.6%** (`1524.3 s` to `1209.6 s`).
+* **Auto-Stop Efficiency:** Skipping Run 3 once all shortest-path edges were verified in `driven_edges` reduced total exploration time in the `124758` run by **20.6%** (`1524.3 s` to `1209.6 s`).
 
 -----
 
@@ -140,6 +151,3 @@ Executes up to 3 exploration runs followed by a timed final speed run, automatic
 * **Combine Straight-Segment Merging with Iterative Learning:** Port Method 2's collinear segment merging into Method 1's `0.50 m/s` speed run to eliminate per-cell braking overhead.
 * **Pure Odometry with Wall-Based Localization:** Replace Method 1's simulator ground-truth pose calls with Method 2's wheel-encoder odometry augmented by lateral wall-distance corrections during A\* runs.
 * **Corner Noise Filtering:** Tighten angular alignment thresholds or ignore rays near cell-corner intersections to eliminate dashed orange vote artifacts.
-```[cite: 1, 2, 3]
-
-*(Note: The relative links `./Micromouse_Astar_Integrated.py` assume the script sits in the same directory as `README.md` in your repository—adjust the path if it lives inside a subfolder like `./src/Micromouse_Astar_Integrated.py`.)*
