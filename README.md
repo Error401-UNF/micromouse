@@ -149,16 +149,16 @@ Executes up to 3 exploration runs followed by a timed final speed run, automatic
 
 ### Method 1 (`micromouse_output/performance_log.csv` & Plots)
 
-![image](newss5.png)
+![image](assets/newss5.png)
 Screenshot of the maze used for this test. (Same as seen in method 2)
 
-![image](m1r1.png)
+![image](assets/m1r1.png)
 First run done by robot
 
-![image](m1r2.png)
+![image](assets/m1r2.png)
 Second run done by robot, collecting more data and finalizing path 
 
-![image](m1rf.png)
+![image](assets/m1rf.png)
 The final run done by the robot
 
 | Session Timestamp | Run 1 Time (Goal Seen) | Run 2 / Run 3 | Final A* Run | Notes |
@@ -170,13 +170,13 @@ The final run done by the robot
 
 ### Method 2:
 
-![image](newss5.png)
+![image](assets/newss5.png)
 Screenshot of the maze used for this test. (Same as seen from method 1.
 
-![image](new5Figure1.png)
+![image](assets/new5Figure1.png)
 Display of an example run after right wall following. This shows the pure data collected from the three sensors and estimated odometry.
 
-![image](new5Figure2.png)
+![image](assets/new5Figure2.png)
 Internal maze after processing the data, with the final path the robot took to solve the maze
 
 ### Method 1 vs. Method 2 Overview
