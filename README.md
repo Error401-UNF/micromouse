@@ -15,11 +15,13 @@ Aaron:
 - Fully responsible for sensor data collection. And drift correcion algorithem.
 - Responsible for working with Anna's original odometry code and updating it to run smoother within the project guidelines.
 - Responsible for the robot hardware and and design.
+- Helped gather data and write up github page for entire project.
 
 Anna:
 - Responsible for the baseline odometry code that estimates robots position within the maze.
 - Implemented code that takes data collected from right wall following algorithm and transforms it into workable data represented by a grid-like matrix.
 - Fully designed and implemented maze for multiple stages of testing, allowing for movement of walls and easy changes when necessary.  
+- Helped gather data and write up github page for project.
 
 
 ## Overview
