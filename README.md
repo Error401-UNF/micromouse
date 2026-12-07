@@ -5,6 +5,21 @@
 **Date:** December 6, 2026
 
 -----
+## Team Members and Roles
+Sanika: 
+- Responsible for A* maze solving algorithm, which was implemented in both method one and two.
+- Responsible for method one implementation and use.
+
+Aaron:
+- Fully implemented the right wall following algorithm that is used within both methods.
+- Responsible for working with Anna's original odometry code and updating it to run smoother within the project guidelines.
+- Responsible for the robot hardware and and design.
+
+Anna:
+- Responsible for the baseline odometry code that estimates robots position within the maze.
+- Implemented code that takes data collected from right wall following algorithm and transforms it into workable data represented by a grid-like matrix.
+- Fully designed and implemented maze for multiple stages of testing, allowing for movement of walls and easy changes when necessary.  
+
 
 ## Overview
 
