@@ -31,6 +31,8 @@ This project implements an autonomous simulated Micromouse in **CoppeliaSim** de
 * **Method 1 ([`Micromouse_Astar_Integrated.py`](./Micromouse_Astar_Integrated.py)):** Multi-run hybrid wall-following and iterative A\* learning with simulator-anchored pose alignment, automated simulation resets, and a high-speed final run.
 * **Method 2 ([`project_testing.py`](./project_testing.py)):** Single-session complete perimeter wall-following followed by continuous straight-segment A\* navigation using pure wheel-encoder odometry.
 
+Note: These two methods are what will be incorporated within the demo for this project. Both methods will run through the maze (using their own algorithm) and eventually solve the maze to the best of their abilities. The final deliverable is an example of a possible 8x8 celled maze, and the results returned from each method following their implementation. 
+
 ### Motivation:
 The project idea came from well known micromouse competitions, as we all had heard of them before but hadn't known the complex systems behind the robots racing. We decided that the challenge would allow us to expand on a lot of the previous knowledge we had learned through class, and apply it to a well known problem.
 
