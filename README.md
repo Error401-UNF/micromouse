@@ -199,7 +199,7 @@ Internal maze after processing the data, with the final path the robot took to s
 | Metric / Feature               | Method 1 ([`Micromouse_Astar_Integrated.py`](./Micromouse_Astar_Integrated.py)) | Method 2 ([`project_testing.py`](./project_testing.py))                        |
 | :----------------------------- | :---------------------------------------------------------------------------- | :----------------------------------------------------- |
 | **Pose Estimation**            | Simulator world pose + wheel distance                                         | Pure wheel-velocity midpoint odometry                  |
-| **Goal Cell**                  | `(0, 7)`                                                                      | `(3, 4)`                                               |
+| **Goal Cell**                  | `(0, 7)`                                                                      | `(0, 7)`                                               |
 | **Run 1 Exploration Time**     | `533.6 s`–`894.9 s` (goal first seen at `370.9 s`–`739.4 s`)                  | Full perimeter loop back to `(0, 0)`                   |
 | **Learning Runs (Runs 2 & 3)** | `280.6 s`–`314.7 s` per run (`0`–`1` replans)                                 | None (single-pass A\* after wall-following)            |
 | **Total Exploration Time**     | `814.2 s` (`2` runs), `1209.6 s` (`2` runs), `1524.3 s` (`3` runs)            | Single continuous session                              |
