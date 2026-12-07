@@ -149,6 +149,8 @@ Executes up to 3 exploration runs followed by a timed final speed run, automatic
 
 ### Method 1 (`micromouse_output/performance_log.csv` & Plots)
 
+Below is an example of method 1 working through a maze. Later, you will see method 2 working through the same maze example.  
+
 ![image](assets/newss5.png)
 
 Screenshot of the maze used for this test. (Same as seen in method 2)
@@ -181,6 +183,8 @@ Below are the results from multiple tests.
 
 ### Method 2:
 
+Now, method 2 solving the same maze as seen below. 
+
 ![image](assets/newss5.png)
 
 Screenshot of the maze used for this test. (Same as seen from method 1.
@@ -193,6 +197,9 @@ Display of an example run after right wall following. This shows the pure data c
 ![image](assets/new5Figure2.png)
 
 Internal maze after processing the data, with the final path the robot took to solve the maze
+
+
+Please note: there are many examples of both methods running through different styles of mazes, as well as an mp4 video for each method in the folders above. 
 
 ### Method 1 vs. Method 2 Overview
 
@@ -212,8 +219,9 @@ Internal maze after processing the data, with the final path the robot took to s
 
 -----
 
+Although both methods worked, there are many areas for improvement within the design. We also wish that more qualitative methods to compare the two working methods were available, but some communication restrictions, time availability, and overall coding limitations made it difficult to do so. That being said, we do think that the basic line of success that we had originally set for ourselves was passed. The robot does successfully solve basic mazes, while implementing elements that we learned in ECSE 373. 
 
-### Limitations
+#### Limitations
 
 * **Disconnected Interior Walls:** Right-hand wall-following cannot observe standalone interior wall islands not connected to the outer boundary during Phase 1/Run 1, requiring A\* re-planning if encountered later.
 * **Stray Corner Vote Artifacts:** Proximity rays grazing wall edges at oblique angles near cell corners can generate minor sub-threshold wall votes (rendered as orange dashed lines).
