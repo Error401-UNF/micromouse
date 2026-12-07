@@ -8,121 +8,138 @@
 
 ## Overview
 
-This project implements an autonomous simulated Micromouse in **CoppeliaSim** designed to explore, map, and solve an unknown maze using distance sensors, odometry estimates, and the **A* search algorithm*\*. Starting with zero prior knowledge of the maze layout, the robot maps out walls, calculates optimal trajectories, and navigates from the starting cell to the target goal efficiently.
+This project implements an autonomous simulated Micromouse in **CoppeliaSim** designed to explore, map, and solve an unknown maze using proximity sensors, kinematic/simulator pose tracking, and the **A\* search algorithm**. Starting with zero prior knowledge of the maze layout, the robot maps out walls, calculates shortest paths, and navigates from the starting cell to the target goal across two distinct implementation architectures:
+
+* **Method 1 ([`Micromouse_Astar_Integrated.py`](./Micromouse_Astar_Integrated.py)):** Multi-run hybrid wall-following and iterative A\* learning with simulator-anchored pose alignment, automated simulation resets, and a high-speed final run.
+* **Method 2 (`project_testing.py`):** Single-session complete perimeter wall-following followed by continuous straight-segment A\* navigation using pure wheel-encoder odometry.
 
 -----
 
 ## Technical Specifications & Robot Hardware
 
-  - **Simulation Environment:** CoppeliaSim controlled via Python using the ZMQ Remote API in stepped simulation mode to ensure physical synchronization.
-  - **Drive System:** Differential drive setup featuring two powered drive wheels and a rear balancing caster.
-      - **Wheel Radius ($R$):** 0.030 m (3 cm)
-      - **Wheel Track / Spacing ($2b$):** 0.112 m (11.2 cm)
-  - **Sensing:** 3 ray-type proximity sensors (pointing Front, Left, and Right).
-  - **Environment Geometry:**
-      - **Maze Size:** $8 \\times 8$ grid composed of $0.5\\text{ m} \\times 0.5\\text{ m}$ cells.
-      - **Start Position:** Bottom-left cell `(0, 0)`.
-      - **Goal Position:** Top-left cell `(0, 7)`.
+* **Simulation Environment:** CoppeliaSim controlled via Python using the ZMQ Remote API (`coppeliasim_zmqremoteapi_client`) in stepped simulation mode (`sim.setStepping(True)`) to ensure deterministic physical synchronization.
+* **Scene Objects:** `/Pure_Robot/Dummy` (chassis reference), `/Pure_Robot/Left_wheel`, `/Pure_Robot/Right_wheel`, and three ray-type proximity sensors (`/Pure_Robot/Front_Sensor`, `/Pure_Robot/Left_Sensor`, `/Pure_Robot/Right_Sensor`).
+* **Drive System:** Differential drive setup featuring two powered drive wheels and a rear balancing caster.
+  * **Wheel Radius ($R$):** $0.030\text{ m}$ ($3.0\text{ cm}$)
+  * **Half-Track ($b$):** $0.056\text{ m}$ (Full wheel spacing $2b = 0.112\text{ m}$)
+* **Environment Geometry:**
+  * **Maze Size:** $8 \times 8$ grid composed of $0.5\text{ m} \times 0.5\text{ m}$ cells ($0.05\text{ m}$ wall thickness).
+  * **Start Position:** Bottom-left cell `(0, 0)`.
+  * **Goal Positions:**
+    * **Method 1:** Top-left cell `(0, 7)`.
+    * **Method 2:** Interior cell `(3, 4)`.
 
 -----
 
-## Kinematics & Position Tracking
+## Kinematics & Coordinate Frames
 
-  - **Reference Frame:** A local maze coordinate frame with the origin `(0,0)` located at the starting position and $+Y$ pointing directly forward.
-  - **Odometry & Control:**
-      - Forward linear velocity ($v$) and angular turning rate ($\\omega$) commands are converted via inverse kinematics into left and right wheel angular speeds.
-      - Simulator readings and wheel speed integration track real-time position $(x, y)$ and heading ($\\theta$) to map the robot to discrete grid cell coordinates.
+* **Differential Drive Control:**
+  * Left and right linear wheel velocities ($v_L, v_R$) are converted into joint angular velocity commands via $\omega_{\text{wheel}} = v / R$.
+  * During point turns (`rotate_by`), rotation is tracked by accumulating wrapped step-by-step angular deltas (`wrap_angle(heading - last_heading)`) rather than comparing wrapped start/end angles, preventing infinite spin on $180^\circ$ U-turns.
+* **Method 1 Frame & Pose ([`Micromouse_Astar_Integrated.py`](./Micromouse_Astar_Integrated.py)):**
+  * Anchors the 2D maze frame to the robot's initial simulator pose (`sim.getObjectPosition` and front sensor quaternion orientation), with $+X$ pointing right and $+Y$ pointing forward toward the top of the maze.
+  * Updates $(x, y, \theta)$ directly from simulator world coordinates transformed into the start-aligned frame, while integrating wheel joint velocities to measure cumulative distance traveled (`dist_traveled`).
+* **Method 2 Frame & Pose (`project_testing.py`):**
+  * Uses a dead-reckoning odometry frame where $+X$ is the robot's initial forward direction and $+Y$ is to its left.
+  * Estimates $(x, y, \theta)$ purely via midpoint numerical integration of wheel joint velocities ($\omega = \frac{R(\omega_R - \omega_L)}{2b}$, $v = \frac{R(\omega_L + \omega_R)}{2}$) and transforms sensor hits using static CAD mount offsets (`sensor_mounts`) relative to `/Pure_Robot/Dummy`.
 
 -----
 
 ## Mapping & Data Representation
 
-  - **Cell Representation:** Each grid cell utilizes a 4-bit wall representation (`North = 1`, `East = 2`, `South = 4`, `West = 8`). Neighboring cells update shared boundary walls simultaneously.
-  - **Voting System for Wall Detection:**
-      - **Free Vote:** Recorded when a sensor ray passes unobstructed through a cell edge.
-      - **Wall Vote:** Recorded when a sensor ray hits an obstacle within 0.35 m.
-      - **Wall Threshold:** An edge is classified as a wall once it accumulates at least 10 wall votes **and** has more than twice as many wall votes as free votes.
-  - **Confirmed Walls:** Walls encountered directly in front of the robot during planned stops are marked as confirmed walls to prevent voting threshold overrides during re-planning.
+* **Canonical Cell & Edge Representation:**
+  * Each grid cell uses a 4-bit wall bitmask (`North = 1`, `East = 2`, `South = 4`, `West = 8`).
+  * Physical cell boundaries are stored canonically as the `North` or `East` edge of a single cell (`canonical_edge`), combining sensor evidence from both sides and updating adjacent cells simultaneously (`set_wall`).
+* **Ray-Casting Voting System (`mark_ray`):**
+  * Axis-aligned sensor rays (within $\pm 10^\circ$ of cardinal directions, up to `max_map_dist = 0.35 m`, or `0.20 m` during turns) are stepped in $0.05\text{ m}$ increments.
+  * **Free Vote:** Recorded for every cell edge crossed by an unobstructed ray segment.
+  * **Wall Vote:** Recorded on the edge immediately preceding a valid proximity hit.
+  * **Acceptance Threshold:** An edge is classified as a wall when it accumulates `min_wall_votes >= 10` **and** `wall_votes > 2.0 * free_votes`.
+* **Confirmed Walls:** Walls detected directly ahead during A\* pre-checks or emergency stops are stored in `confirmed_walls`, bypassing vote thresholds so they cannot be erased when `build_grid()` reconstructs the map during re-planning.
 
 -----
 
 ## A\* Path Planning Algorithm
 
-  - **Evaluation Function:** $f(n) = g(n) + h(n)$
-      - **$g(n)$:** Exact movement cost from start cell to node $n$ (1 unit per cell move).
-      - **$h(n)$:** Manhattan distance heuristic $|x\_{\\text{goal}} - x\_n| + |y\_{\\text{goal}} - y\_n|$. Admissible heuristic ensuring shortest-path guarantees.
-  - **Optimistic Exploration Policy:** Edges not yet observed by the robot are treated as open. A\* actively explores the most promising path first; if an entire route is traversed without discovering new blocking walls, the path is mathematically guaranteed to be the shortest path.
+* **Evaluation Function:** $f(n) = g(n) + h(n)$
+  * **$g(n)$:** Exact movement cost from the current cell to node $n$ ($1$ per cell transition).
+  * **$h(n)$:** Manhattan distance heuristic $|x_{\text{goal}} - x_n| + |y_{\text{goal}} - y_n|$.
+* **Optimistic Exploration Policy:** Unobserved edges default to open (`0`), directing A\* along the shortest plausible route. Whenever a new wall blocks the planned path, the edge is added to `confirmed_walls` and A\* immediately re-plans from the robot's current cell (up to `max_replans = 40`).
 
 -----
 
 ## Maze Solving Methods
 
-### Method 1: Hybrid Wall-Following & Iterative A\* Learning
+### Method 1: Hybrid Wall-Following & Iterative A\* Learning ([`Micromouse_Astar_Integrated.py`](./Micromouse_Astar_Integrated.py))
 
-1.  **Run 1 (Initial Wall-Following Exploration):**
-      - Follows right-hand wall rule to reach the goal cell:
-          - Front wall $\\le 0.12\\text{ m}$: Turn 90° left.
-          - Right wall missing $\> 0.20\\text{ m}$: Move 4.5 cm forward, turn 90° right, resume wall tracking.
-          - Straight navigation: PD controller maintains 0.10 m offset from right wall at 0.08 m/s ($\\omega = 1.2(0.10 - d\_R) - 1.8\\Delta\\theta$).
-      - Upon reaching the goal cell, Run 1 uses A\* to return to the starting cell.
-2.  **Runs 2 & 3 (A* Learning & Re-planning):*\*
-      - Plans shortest path from current position to goal.
-      - Turns toward next cell and inspects front sensor ($\\le 0.30\\text{ m}$ detects unexpected wall).
-      - If blocked: registers confirmed wall and re-plans instantly.
-      - If clear: drives to cell center (includes lateral drift correction and 0.12 m emergency stop), marking edge as driven.
-      - **Auto-Stop Feature:** Skips remaining exploration runs once every edge along the optimal route has been physically traversed.
-3.  **Timed Final Run:**
-      - Fast, continuous execution of the fully confirmed A\* route to the goal.
+Executes up to 3 exploration runs followed by a timed final speed run, automatically resetting CoppeliaSim (`restart_simulation`) between runs while preserving learned votes, confirmed walls, and driven edges:
 
-### Method 2: Complete Wall-Following Exploration & A\* Navigation
+1. **Exploration Run 1 (Right-Wall Following + A\* Return):**
+   * Follows the right-hand wall at `0.15 m/s` (`target_dist = 0.10 m`, `front_thresh = 0.12 m`, `right_open_thresh = 0.20 m`) using a PD lateral/heading controller ($\omega = 1.2(d_{\text{target}} - d_R) - 1.8\Delta\theta$) with passive straightaway heading drift resets.
+   * Stops immediately upon entering `GOAL_CELL = (0, 7)` (`EXPLORE_STOP_AT_GOAL = True`) and uses A\* (`0.15 m/s`) to navigate back to `(0, 0)` (`RUN1_RETURN_TO_START = True`).
+2. **Exploration Runs 2–3 (Iterative A\* Learning & Auto-Stop):**
+   * Drives `start -> goal -> start` at `0.15 m/s`, checking `PRECHECK_DIST = 0.30 m` before each step and `STOP_DIST = 0.12 m` while driving, with lateral centering corrections (`3.0 * lateral`).
+   * **Auto-Stop Convergence (`STOP_WHEN_CONVERGED`):** After at least `MIN_EXPLORATION_RUNS = 2` runs, if every edge along the shortest A\* path has been physically traversed (`driven_edges`), remaining exploration runs are skipped.
+3. **Final Timed Speed Run:**
+   * Resets to `(0, 0)` and executes the verified shortest A\* path at `SPEED_RUN_SPEED = 0.50 m/s`, logging metrics to `micromouse_output/performance_log.csv` and saving diagnostic PNGs.
 
-1.  Executes right wall-following until returning to the starting cell to map out the entire maze perimeter.
-2.  Converts global sensor and odometry data into a structural grid map.
-3.  Solves the maze using A\* from `(0,0)` to goal, updating the map dynamically if unknown obstacles are detected.
+### Method 2: Single-Session Loop Exploration & Merged-Segment A\* (`project_testing.py`)
+
+1. **Phase 1 (Complete Perimeter Loop Exploration):**
+   * Runs right-hand wall-following at `0.18 m/s` (`target_dist = 0.10 m`, `front_thresh = 0.12 m`, `right_open_thresh = 0.20 m`) until the robot travels more than `2.0 m` and returns to `(0, 0)` within `35°` of its initial heading.
+   * Saves the pre-A\* grid map to `maze_grid_explored.png`.
+2. **Phase 2 (Straight-Run A\* Navigation):**
+   * Plans an A\* path from `(0, 0)` to `GOAL_CELL = (3, 4)` and drives it at `0.20 m/s` without resetting the simulation.
+   * **Collinear Segment Merging:** Groups consecutive moves in the same cardinal direction into a single continuous straight run (`run_length`), braking only at the end of the straightaway rather than stopping at every cell center.
+   * Adjusts emergency stopping distance dynamically for speed (`STOP_DIST + 0.2 * base_speed`) and outputs `maze_grid.png` and `maze_map.png`.
 
 -----
 
 ## Key Challenges & Solutions
 
-1.  **Voting Erasure During Re-planning:**
-      - *Issue:* Newly detected walls during A\* runs only had \~3 votes, falling below the 10-vote threshold and getting wiped on re-plan.
-      - *Solution:* Implemented confirmed wall flags for physical obstacle stops that bypass voting thresholds.
-2.  **Route Plotting Misalignment:**
-      - *Issue:* Visualization plots rendered pre-run paths cutting through newly discovered walls.
-      - *Solution:* Forced path re-planning on the updated final map prior to generating final plots.
-3.  **Infinite Spin on 180° U-Turns:**
-      - *Issue:* Turning check relied on wrapped angles ($+180^\\circ \\to -180^\\circ$), preventing exact target angle registration.
-      - *Solution:* Changed heading calculation to track cumulative angular displacement across steps.
+1. **Voting Erasure During Re-planning:**
+   * *Issue:* Newly discovered walls encountered during A\* runs accumulated too few sensor hits to clear the 10-vote threshold and disappeared when `build_grid()` ran.
+   * *Solution:* Added `confirmed_walls` for physical front-sensor stops so newly discovered walls persist unconditionally across re-plans.
+2. **Infinite Spin on $180^\circ$ U-Turns:**
+   * *Issue:* Comparing wrapped angles directly (`heading - start_heading`) prevented $180^\circ$ turns from registering completion due to $\pm\pi$ wrap-around.
+   * *Solution:* Accumulated incremental wrapped angle deltas (`turned += wrap_angle(heading - last_heading)`) inside `rotate_by`.
+3. **Route Plotting Misalignment:**
+   * *Issue:* Final plots initially displayed the pre-run route cutting through walls discovered mid-run.
+   * *Solution:* Re-ran `plan_astar()` on the updated grid prior to rendering final figures and plotted `executed_route` separately when re-planning occurred.
 
 -----
 
 ## Performance Results & Comparison
 
-| Metric / Phase                 | Method 1                                   | Method 2                                             |
-| :----------------------------- | :----------------------------------------- | :--------------------------------------------------- |
-| **Run 1 Exploration Time**     | 894.9 s (reaches goal at 739.4 s)          | Higher total mapping time                            |
-| **Learning Runs (Runs 2 & 3)** | 314.7 s per run (0 re-plans required)      | Variable; struggles with disconnected interior walls |
-| **Total Exploration Time**     | 1524.3 s (1209.6 s with Auto-Stop)         | Slower overall completion                            |
-| **Final Timed A* Run*\*        | **155.75 s** (15 moves planned, 15 driven) | Less optimal pathing if interior walls missed        |
-| **Speedup vs Wall Following**  | **\~4.7× faster** (155.75 s vs 739.4 s)    | Baseline wall-following speeds                       |
+| Metric / Feature               | Method 1 ([`Micromouse_Astar_Integrated.py`](./Micromouse_Astar_Integrated.py)) | Method 2 (`project_testing.py`)                        |
+| :----------------------------- | :---------------------------------------------------------------------------- | :----------------------------------------------------- |
+| **Pose Estimation**            | Simulator world pose + wheel distance                                         | Pure wheel-velocity midpoint odometry                  |
+| **Goal Cell**                  | `(0, 7)`                                                                      | `(3, 4)`                                               |
+| **Run 1 Exploration Time**     | `894.9 s` (reaches goal at `739.4 s`)                                         | Full perimeter loop back to `(0, 0)`                   |
+| **Learning Runs (Runs 2 & 3)** | `314.7 s` per run (`0` re-plans required)                                     | None (single-pass A\* after wall-following)            |
+| **Total Exploration Time**     | `1524.3 s` (`1209.6 s` with Auto-Stop)                                        | Single continuous session                              |
+| **Final Timed A\* Run**        | **`155.75 s`** at `0.50 m/s` (`15` moves)                                     | `0.20 m/s` with merged straight segments               |
+| **Speedup vs Wall Following**  | **~4.7× faster** (`155.75 s` vs `739.4 s`)                                    | Faster straightaways via multi-cell segment merging    |
 
-  - **Repeatability:** Testing verified exact execution times and paths across multiple program runs due to the deterministic nature of the stepped simulation.
-  - **Auto-Stop Efficiency:** Saved 21% of total exploration time by eliminating redundant learning runs.
+* **Repeatability:** Stepped simulation mode (`sim.setStepping(True)`) produces deterministic execution times and trajectories across repeated runs.
+* **Auto-Stop Efficiency:** Skipping Run 3 once all shortest-path edges were verified in `driven_edges` reduced total exploration time in Method 1 by **20.6%** (`1524.3 s` to `1209.6 s`).
 
 -----
 
 ## Limitations
 
-  - **Interior Walls:** Standard right wall-following cannot detect standalone interior walls disconnected from the outer perimeter.
-  - **Sensor Noise:** Stray proximity readings near outer corners produce minor vote artifacts (dashed wall estimates).
-  - **Physical Realism:** Position calculations rely directly on simulator state; real-world wheel slip would induce drift.
-  - **Discrete Motion:** Stop-and-turn behavior at cell boundaries increases total run times.
+* **Disconnected Interior Walls:** Right-hand wall-following cannot observe standalone interior wall islands not connected to the outer boundary during Phase 1/Run 1, requiring A\* re-planning if encountered later.
+* **Stray Corner Vote Artifacts:** Proximity rays grazing wall edges at oblique angles near cell corners can generate minor sub-threshold wall votes (rendered as orange dashed lines).
+* **Discrete Cell-by-Cell Braking (Method 1):** Method 1 decelerates at every cell boundary (`remaining <= 0.018 m`), whereas Method 2 merges straight segments into continuous runs.
+* **Odometry Drift vs. Simulator Ground Truth:** Method 1 relies on simulator ground-truth coordinates for localization, while Method 2's pure encoder odometry is susceptible to cumulative drift over long runs without wall-distance re-anchoring during A\* segments.
 
 -----
 
 ## Future Work
 
-  - **Continuous Motion Control:** Implement smooth, non-stop velocity profiling and turning curves.
-  - **Pure Encoder Odometry:** Estimate pose strictly using wheel encoders without simulator ground-truth assistance.
-  - **Noise Suppression:** Refine voting algorithms to eliminate corner vote artifacts.
-  - **Generalization:** Test navigation performance across randomly generated maze layouts.
+* **Combine Straight-Segment Merging with Iterative Learning:** Port Method 2's collinear segment merging into Method 1's `0.50 m/s` speed run to eliminate per-cell braking overhead.
+* **Pure Odometry with Wall-Based Localization:** Replace Method 1's simulator ground-truth pose calls with Method 2's wheel-encoder odometry augmented by lateral wall-distance corrections during A\* runs.
+* **Corner Noise Filtering:** Tighten angular alignment thresholds or ignore rays near cell-corner intersections to eliminate dashed orange vote artifacts.
+```[cite: 1, 2, 3]
+
+*(Note: The relative links `./Micromouse_Astar_Integrated.py` assume the script sits in the same directory as `README.md` in your repository—adjust the path if it lives inside a subfolder like `./src/Micromouse_Astar_Integrated.py`.)*
