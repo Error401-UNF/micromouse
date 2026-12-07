@@ -145,7 +145,7 @@ Executes up to 3 exploration runs followed by a timed final speed run, automatic
 
 -----
 
-## Performance Results & Comparison
+## Results
 
 ### Method 1 (`micromouse_output/performance_log.csv` & Plots)
 
@@ -155,6 +155,14 @@ Executes up to 3 exploration runs followed by a timed final speed run, automatic
 | `20261203_124400` | `894.9 s` (`739.4 s`) | Run 2: `314.7 s` (0 replans); Run 3: `314.7 s` (0 replans) | **`155.75 s`** (`15` moves, `0` replans) | `1524.3 s` total explore (`3` runs) |
 | `20261203_124758` | `894.9 s` (`739.4 s`) | Run 2: `314.7 s` (0 replans); stopped at `2` runs | `155.75 s` (`15` moves, `0` replans) | `1209.6 s` total explore with convergence stop |
 | `20261203_133731` | `590.2 s` (`374.0 s`) | None (`1` run) | Not completed (`False`) | Run 1 mapped 15-move A* route before stopping near `(0, 0)` |
+
+### Method 2:
+
+![image](assets/Screenshot.png)
+
+![image](assets/Figure_1.png)
+
+![image](assets/Figure_2.png)
 
 ### Method 1 vs. Method 2 Overview
 
@@ -175,7 +183,7 @@ Executes up to 3 exploration runs followed by a timed final speed run, automatic
 -----
 
 
-## Limitations
+### Limitations
 
 * **Disconnected Interior Walls:** Right-hand wall-following cannot observe standalone interior wall islands not connected to the outer boundary during Phase 1/Run 1, requiring A\* re-planning if encountered later.
 * **Stray Corner Vote Artifacts:** Proximity rays grazing wall edges at oblique angles near cell corners can generate minor sub-threshold wall votes (rendered as orange dashed lines).
