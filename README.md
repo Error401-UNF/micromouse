@@ -168,7 +168,7 @@ Executes up to 3 exploration runs followed by a timed final speed run, automatic
 -----
 ## Summary Flow chart
 
-![image](.\summary_flow_chart.png)
+![image](summary_flow_chart.png)
 
 -----
 
