@@ -29,6 +29,20 @@ This project implements an autonomous simulated Micromouse in **CoppeliaSim** de
 * **Method 1 ([`Micromouse_Astar_Integrated.py`](./Micromouse_Astar_Integrated.py)):** Multi-run hybrid wall-following and iterative A\* learning with simulator-anchored pose alignment, automated simulation resets, and a high-speed final run.
 * **Method 2 ([`project_testing.py`](./project_testing.py)):** Single-session complete perimeter wall-following followed by continuous straight-segment A\* navigation using pure wheel-encoder odometry.
 
+### Motivation:
+The project idea came from well known micromouse competitions, as we all had heard of them before but hadn't known the complex systems behind the robots racing. We decided that the challenge would allow us to expand on a lot of the previous knowledge we had learned through class, and apply it to a well known problem.
+
+### ECSE373 Concepts:
+
+- Robot Odometry
+  - Tracking the robot's position and orientation as it navigated through the maze
+  - Stored data within internal map
+- Path Planning Algorithm
+  - Developed A* algorithm to use internal map and solve maze
+  - Chose Manhattan distance to calculate shortest path to and from goal
+- Inverse Kinematics
+  - Repeated use to determine differential drive inputs that would direct the robot to designated position. 
+
 -----
 
 ## Technical Specifications & Robot Hardware
