@@ -182,12 +182,16 @@ Below are the results from multiple tests.
 ### Method 2:
 
 ![image](assets/newss5.png)
+
 Screenshot of the maze used for this test. (Same as seen from method 1.
 
 ![image](assets/new5Figure1.png)
+
 Display of an example run after right wall following. This shows the pure data collected from the three sensors and estimated odometry.
 
+
 ![image](assets/new5Figure2.png)
+
 Internal maze after processing the data, with the final path the robot took to solve the maze
 
 ### Method 1 vs. Method 2 Overview
