@@ -11,7 +11,7 @@
 This project implements an autonomous simulated Micromouse in **CoppeliaSim** designed to explore, map, and solve an unknown maze using proximity sensors, kinematic/simulator pose tracking, and the **A\* search algorithm**. Starting with zero prior knowledge of the maze layout, the robot maps out walls, calculates shortest paths, and navigates from the starting cell to the target goal across two distinct implementation architectures:
 
 * **Method 1 ([`Micromouse_Astar_Integrated.py`](./Micromouse_Astar_Integrated.py)):** Multi-run hybrid wall-following and iterative A\* learning with simulator-anchored pose alignment, automated simulation resets, and a high-speed final run.
-* **Method 2 ([`project_testing.py`](.\project_testing.py)):** Single-session complete perimeter wall-following followed by continuous straight-segment A\* navigation using pure wheel-encoder odometry.
+* **Method 2 ([`project_testing.py`](./project_testing.py)):** Single-session complete perimeter wall-following followed by continuous straight-segment A\* navigation using pure wheel-encoder odometry.
 
 -----
 
@@ -39,7 +39,7 @@ This project implements an autonomous simulated Micromouse in **CoppeliaSim** de
 * **Method 1 Frame & Pose ([`Micromouse_Astar_Integrated.py`](./Micromouse_Astar_Integrated.py)):**
   * Anchors the 2D maze frame to the robot's initial simulator pose (`sim.getObjectPosition` and front sensor quaternion orientation), with $+X$ pointing right and $+Y$ pointing forward toward the top of the maze.
   * Updates $(x, y, \theta)$ directly from simulator world coordinates transformed into the start-aligned frame, while integrating wheel joint velocities to measure cumulative distance traveled (`dist_traveled`).
-* **Method 2 Frame & Pose ([`project_testing.py`](.\project_testing.py)):**
+* **Method 2 Frame & Pose ([`project_testing.py`](./project_testing.py)):**
   * Uses a dead-reckoning odometry frame where $+X$ is the robot's initial forward direction and $+Y$ is to its left.
   * Estimates $(x, y, \theta)$ purely via midpoint numerical integration of wheel joint velocities ($\omega = \frac{R(\omega_R - \omega_L)}{2b}$, $v = \frac{R(\omega_L + \omega_R)}{2}$) and transforms sensor hits using static CAD mount offsets (`sensor_mounts`) relative to `/Pure_Robot/Dummy`.
 
@@ -83,7 +83,7 @@ Executes up to 3 exploration runs followed by a timed final speed run, automatic
 3. **Final Timed Speed Run:**
    * Resets to `(0, 0)` and executes the verified shortest A\* path at `SPEED_RUN_SPEED = 0.50 m/s`, logging metrics to `micromouse_output/performance_log.csv` and saving diagnostic PNGs.
 
-### Method 2: Single-Session Loop Exploration & Merged-Segment A\* ([`project_testing.py`](.\project_testing.py))
+### Method 2: Single-Session Loop Exploration & Merged-Segment A\* ([`project_testing.py`](./project_testing.py))
 
 1. **Phase 1 (Complete Perimeter Loop Exploration):**
    * Runs right-hand wall-following at `0.18 m/s` (`target_dist = 0.10 m`, `front_thresh = 0.12 m`, `right_open_thresh = 0.20 m`) until the robot travels more than `2.0 m` and returns to `(0, 0)` within `35°` of its initial heading.
@@ -122,7 +122,7 @@ Executes up to 3 exploration runs followed by a timed final speed run, automatic
 
 ### Method 1 vs. Method 2 Overview
 
-| Metric / Feature               | Method 1 ([`Micromouse_Astar_Integrated.py`](./Micromouse_Astar_Integrated.py)) | Method 2 ([`project_testing.py`](.\project_testing.py))                        |
+| Metric / Feature               | Method 1 ([`Micromouse_Astar_Integrated.py`](./Micromouse_Astar_Integrated.py)) | Method 2 ([`project_testing.py`](./project_testing.py))                        |
 | :----------------------------- | :---------------------------------------------------------------------------- | :----------------------------------------------------- |
 | **Pose Estimation**            | Simulator world pose + wheel distance                                         | Pure wheel-velocity midpoint odometry                  |
 | **Goal Cell**                  | `(0, 7)`                                                                      | `(3, 4)`                                               |
