@@ -12,6 +12,7 @@ Sanika:
 
 Aaron:
 - Fully implemented the right wall following algorithm that is used within both methods.
+- Fully responsible for sensor data collection. And drift correcion algorithem.
 - Responsible for working with Anna's original odometry code and updating it to run smoother within the project guidelines.
 - Responsible for the robot hardware and and design.
 
