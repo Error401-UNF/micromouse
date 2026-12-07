@@ -152,7 +152,7 @@ Executes up to 3 exploration runs followed by a timed final speed run, automatic
 ![image](assets/newss5.png)
 Screenshot of the maze used for this test. (Same as seen in method 2)
 
-<img src="assets/m1r1.png" alt="image" width="300">
+<img src="assets/m1r1.png" alt="image" width="50%">
 First run done by robot
 
 ![image](assets/m1r2.png)
